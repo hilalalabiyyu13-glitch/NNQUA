@@ -2,6 +2,7 @@ import { AdminLayout } from "@/components/layouts/AdminLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Search, Filter, Eye, Truck, CheckCircle } from "lucide-react";
+import { toast } from "sonner";
 
 const orders = [
   { id: "ORD-007", customer: "Alice Brown", items: 4, total: 35.96, status: "Pending", date: "Dec 27, 2024", address: "456 Oak Ave" },
@@ -19,6 +20,36 @@ const statusColors = {
 };
 
 export default function AdminOrders() {
+  const handleViewOrder = (orderId: string) => {
+    toast.info(`Viewing order details`, {
+      description: `Order ${orderId} details coming soon`,
+    });
+  };
+
+  const handleShipOrder = (orderId: string) => {
+    toast.success(`Order shipped!`, {
+      description: `${orderId} marked as shipped and in transit`,
+    });
+  };
+
+  const handleCompleteOrder = (orderId: string) => {
+    toast.success(`Order delivered!`, {
+      description: `${orderId} marked as delivered`,
+    });
+  };
+
+  const handleFilter = () => {
+    toast.info("Filter feature coming soon!", {
+      description: "Advanced filtering options will be available soon",
+    });
+  };
+
+  const handleSearch = () => {
+    toast.info("Search feature coming soon!", {
+      description: "You'll be able to search orders by ID, customer, or date",
+    });
+  };
+
   return (
     <AdminLayout>
       <div className="space-y-6">
@@ -30,11 +61,11 @@ export default function AdminOrders() {
             <p className="text-muted-foreground">Manage and track all customer orders</p>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm">
+            <Button variant="outline" size="sm" onClick={handleFilter}>
               <Filter className="w-4 h-4 mr-2" />
               Filter
             </Button>
-            <Button variant="outline" size="sm">
+            <Button variant="outline" size="sm" onClick={handleSearch}>
               <Search className="w-4 h-4 mr-2" />
               Search
             </Button>
@@ -74,16 +105,31 @@ export default function AdminOrders() {
                       </td>
                       <td className="py-4 px-4">
                         <div className="flex items-center gap-1">
-                          <Button variant="ghost" size="icon" className="h-8 w-8">
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-8 w-8"
+                            onClick={() => handleViewOrder(order.id)}
+                          >
                             <Eye className="w-4 h-4" />
                           </Button>
                           {order.status === "Pending" && (
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-primary">
+                            <Button 
+                              variant="ghost" 
+                              size="icon" 
+                              className="h-8 w-8 text-primary"
+                              onClick={() => handleShipOrder(order.id)}
+                            >
                               <Truck className="w-4 h-4" />
                             </Button>
                           )}
                           {order.status === "In Transit" && (
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-success">
+                            <Button 
+                              variant="ghost" 
+                              size="icon" 
+                              className="h-8 w-8 text-success"
+                              onClick={() => handleCompleteOrder(order.id)}
+                            >
                               <CheckCircle className="w-4 h-4" />
                             </Button>
                           )}

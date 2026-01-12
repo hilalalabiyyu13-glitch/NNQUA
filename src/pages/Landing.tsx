@@ -93,7 +93,7 @@ export default function Landing() {
                   <ChevronRight className="w-5 h-5" />
                 </Button>
               </Link>
-              <Link to="/admin/dashboard">
+              <Link to="/login">
                 <Button variant="heroOutline" size="xl" className="w-full sm:w-auto">
                   Management Login
                 </Button>

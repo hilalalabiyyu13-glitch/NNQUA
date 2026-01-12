@@ -4,6 +4,10 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
+// Auth Pages
+import Login from "./pages/auth/Login";
+import Register from "./pages/auth/Register";
+
 // Landing
 import Landing from "./pages/Landing";
 
@@ -23,6 +27,7 @@ import AdminReports from "./pages/admin/AdminReports";
 import AdminSettings from "./pages/admin/AdminSettings";
 
 import NotFound from "./pages/NotFound";
+import { ProtectedRoute } from "./components/ProtectedRoute";
 
 const queryClient = new QueryClient();
 
@@ -36,22 +41,99 @@ const App = () => (
           {/* Public Landing */}
           <Route path="/" element={<Landing />} />
 
+          {/* Auth Routes */}
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+
           {/* Customer Routes */}
           <Route path="/customer" element={<Navigate to="/customer/home" replace />} />
-          <Route path="/customer/home" element={<CustomerHome />} />
-          <Route path="/customer/order" element={<CustomerOrder />} />
-          <Route path="/customer/orders" element={<CustomerOrders />} />
-          <Route path="/customer/profile" element={<CustomerProfile />} />
+          <Route
+            path="/customer/home"
+            element={
+              <ProtectedRoute requiredRole="customer">
+                <CustomerHome />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/customer/order"
+            element={<CustomerOrder />}
+          />
+          <Route
+            path="/customer/orders"
+            element={
+              <ProtectedRoute requiredRole="customer">
+                <CustomerOrders />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/customer/profile"
+            element={
+              <ProtectedRoute requiredRole="customer">
+                <CustomerProfile />
+              </ProtectedRoute>
+            }
+          />
 
           {/* Admin/Management Routes */}
           <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
-          <Route path="/admin/dashboard" element={<AdminDashboard />} />
-          <Route path="/admin/sales" element={<AdminSales />} />
-          <Route path="/admin/orders" element={<AdminOrders />} />
-          <Route path="/admin/stock" element={<AdminStock />} />
-          <Route path="/admin/customers" element={<AdminCustomers />} />
-          <Route path="/admin/reports" element={<AdminReports />} />
-          <Route path="/admin/settings" element={<AdminSettings />} />
+          <Route
+            path="/admin/dashboard"
+            element={
+              <ProtectedRoute requiredRole="admin">
+                <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/sales"
+            element={
+              <ProtectedRoute requiredRole="admin">
+                <AdminSales />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/orders"
+            element={
+              <ProtectedRoute requiredRole="admin">
+                <AdminOrders />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/stock"
+            element={
+              <ProtectedRoute requiredRole="admin">
+                <AdminStock />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/customers"
+            element={
+              <ProtectedRoute requiredRole="admin">
+                <AdminCustomers />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/reports"
+            element={
+              <ProtectedRoute requiredRole="admin">
+                <AdminReports />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/settings"
+            element={
+              <ProtectedRoute requiredRole="admin">
+                <AdminSettings />
+              </ProtectedRoute>
+            }
+          />
 
           {/* Catch-all */}
           <Route path="*" element={<NotFound />} />

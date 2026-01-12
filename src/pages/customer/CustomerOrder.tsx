@@ -1,9 +1,11 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { CustomerLayout } from "@/components/layouts/CustomerLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Droplets, Plus, Minus, ShoppingCart, Truck, MapPin } from "lucide-react";
 import { toast } from "sonner";
+import { getCurrentUser } from "@/lib/auth";
 
 const products = [
   { id: 1, name: "20L Water Bottle", price: 8.99, description: "Premium purified water" },
@@ -12,6 +14,7 @@ const products = [
 ];
 
 export default function CustomerOrder() {
+  const navigate = useNavigate();
   const [quantities, setQuantities] = useState<Record<number, number>>({});
   const [address, setAddress] = useState("123 Main Street, Apt 4B");
 
@@ -29,7 +32,17 @@ export default function CustomerOrder() {
 
   const itemCount = Object.values(quantities).reduce((a, b) => a + b, 0);
 
-  const handleOrder = () => {
+  const handleOrder = async () => {
+    // Check if user is logged in
+    const user = await getCurrentUser();
+    if (!user) {
+      toast.error("Please login first", {
+        description: "You need to be logged in to place an order.",
+      });
+      navigate("/login");
+      return;
+    }
+
     if (itemCount === 0) {
       toast.error("Please add items to your order");
       return;

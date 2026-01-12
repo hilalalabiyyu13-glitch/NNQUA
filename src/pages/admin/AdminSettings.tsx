@@ -2,6 +2,7 @@ import { AdminLayout } from "@/components/layouts/AdminLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Settings, User, Bell, Shield, Truck, CreditCard, ChevronRight } from "lucide-react";
+import { toast } from "sonner";
 
 const settingsGroups = [
   {
@@ -23,6 +24,18 @@ const settingsGroups = [
 ];
 
 export default function AdminSettings() {
+  const handleSettingClick = (label: string, description: string) => {
+    toast.info(`${label}`, {
+      description: `${description.charAt(0).toLowerCase() + description.slice(1)} feature coming soon`,
+    });
+  };
+
+  const handleDeleteData = () => {
+    toast.error("Delete action not implemented", {
+      description: "This is a destructive action that requires confirmation",
+    });
+  };
+
   return (
     <AdminLayout>
       <div className="space-y-6">
@@ -44,6 +57,7 @@ export default function AdminSettings() {
                 return (
                   <button
                     key={item.label}
+                    onClick={() => handleSettingClick(item.label, item.description)}
                     className="w-full flex items-center gap-4 p-4 rounded-lg hover:bg-muted/50 transition-colors text-left"
                   >
                     <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
@@ -71,7 +85,7 @@ export default function AdminSettings() {
               <div>
                 <p className="font-medium text-foreground">Delete All Data</p>
                 <p className="text-sm text-muted-foreground">Permanently delete all business data</p>
-              </div>
+              </div> onClick={handleDeleteData}
               <Button variant="destructive" size="sm">Delete</Button>
             </div>
           </CardContent>

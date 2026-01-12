@@ -1,15 +1,10 @@
+import { useEffect, useState } from "react";
 import { CustomerLayout } from "@/components/layouts/CustomerLayout";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { User, Mail, Phone, MapPin, Bell, CreditCard, ChevronRight, LogOut } from "lucide-react";
-import { Link } from "react-router-dom";
-
-const profileData = {
-  name: "John Doe",
-  email: "john.doe@email.com",
-  phone: "+1 (555) 123-4567",
-  address: "123 Main Street, Apt 4B, City, State 12345",
-};
+import { User, Mail, Phone, MapPin, Bell, CreditCard, ChevronRight } from "lucide-react";
+import { getCurrentUser } from "@/lib/auth";
+import { toast } from "sonner";
 
 const menuItems = [
   { icon: MapPin, label: "Manage Addresses", description: "Add or edit delivery addresses" },
@@ -18,6 +13,31 @@ const menuItems = [
 ];
 
 export default function CustomerProfile() {
+  const [user, setUser] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      const currentUser = await getCurrentUser();
+      setUser(currentUser);
+      setLoading(false);
+    };
+    fetchUser();
+  }, []);
+
+  if (loading) {
+    return (
+      <CustomerLayout>
+        <div className="flex items-center justify-center min-h-screen">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <p className="text-gray-600">Loading...</p>
+          </div>
+        </div>
+      </CustomerLayout>
+    );
+  }
+
   return (
     <CustomerLayout>
       <div className="container mx-auto px-4 py-6 lg:py-8 max-w-2xl">
@@ -37,9 +57,11 @@ export default function CustomerProfile() {
               </div>
               <div>
                 <h2 className="font-display text-xl font-semibold text-foreground">
-                  {profileData.name}
+                  {user?.name || 'User'}
                 </h2>
-                <p className="text-sm text-muted-foreground">Customer since Dec 2024</p>
+                <p className="text-sm text-muted-foreground">
+                  {user?.role === 'customer' ? 'Customer' : 'Admin'} account
+                </p>
               </div>
             </div>
 
@@ -48,7 +70,7 @@ export default function CustomerProfile() {
                 <Mail className="w-5 h-5 text-muted-foreground" />
                 <div className="flex-1">
                   <p className="text-xs text-muted-foreground">Email</p>
-                  <p className="text-sm font-medium text-foreground">{profileData.email}</p>
+                  <p className="text-sm font-medium text-foreground">{user?.email || 'N/A'}</p>
                 </div>
               </div>
 
@@ -56,7 +78,7 @@ export default function CustomerProfile() {
                 <Phone className="w-5 h-5 text-muted-foreground" />
                 <div className="flex-1">
                   <p className="text-xs text-muted-foreground">Phone</p>
-                  <p className="text-sm font-medium text-foreground">{profileData.phone}</p>
+                  <p className="text-sm font-medium text-foreground">+1 (555) 000-0000</p>
                 </div>
               </div>
 
@@ -64,12 +86,16 @@ export default function CustomerProfile() {
                 <MapPin className="w-5 h-5 text-muted-foreground mt-0.5" />
                 <div className="flex-1">
                   <p className="text-xs text-muted-foreground">Default Address</p>
-                  <p className="text-sm font-medium text-foreground">{profileData.address}</p>
+                  <p className="text-sm font-medium text-foreground">123 Main St, City, State 12345</p>
                 </div>
               </div>
             </div>
 
-            <Button variant="outline" className="w-full mt-4">
+            <Button 
+              variant="outline" 
+              className="w-full mt-4"
+              onClick={() => toast.info("Edit profile feature coming soon!")}
+            >
               Edit Profile
             </Button>
           </CardContent>
@@ -80,9 +106,15 @@ export default function CustomerProfile() {
           <CardContent className="p-2">
             {menuItems.map((item, idx) => {
               const Icon = item.icon;
+              const handleMenuClick = () => {
+                toast.info(`${item.label} feature coming soon!`, {
+                  description: item.description,
+                });
+              };
               return (
                 <button
                   key={idx}
+                  onClick={handleMenuClick}
                   className="w-full flex items-center gap-4 p-4 rounded-lg hover:bg-muted/50 transition-colors text-left"
                 >
                   <div className="w-10 h-10 rounded-lg bg-secondary flex items-center justify-center shrink-0">
@@ -98,14 +130,6 @@ export default function CustomerProfile() {
             })}
           </CardContent>
         </Card>
-
-        {/* Logout */}
-        <Link to="/">
-          <Button variant="ghost" className="w-full text-destructive hover:text-destructive hover:bg-destructive/10">
-            <LogOut className="w-5 h-5 mr-2" />
-            Sign Out
-          </Button>
-        </Link>
       </div>
     </CustomerLayout>
   );

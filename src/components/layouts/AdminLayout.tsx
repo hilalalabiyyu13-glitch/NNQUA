@@ -1,5 +1,5 @@
 import { ReactNode, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { 
   LayoutDashboard, 
   DollarSign, 
@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 interface AdminLayoutProps {
   children: ReactNode;
@@ -32,7 +34,14 @@ const navItems = [
 
 export function AdminLayout({ children }: AdminLayoutProps) {
   const location = useLocation();
+  const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    toast.success("Logged out successfully");
+    navigate("/login");
+  };
 
   return (
     <div className="min-h-screen bg-background flex">
@@ -73,13 +82,15 @@ export function AdminLayout({ children }: AdminLayoutProps) {
         </nav>
 
         {/* Footer */}
-        <div className="p-4 border-t border-sidebar-border">
-          <Link to="/">
-            <Button variant="adminGhost" className="w-full justify-start gap-3">
-              <LogOut className="w-5 h-5" />
-              Exit to Home
-            </Button>
-          </Link>
+        <div className="p-4 border-t border-sidebar-border space-y-2">
+          <Button 
+            onClick={handleLogout}
+            variant="adminGhost" 
+            className="w-full justify-start gap-3 text-sidebar-foreground hover:text-sidebar-foreground hover:bg-sidebar-accent"
+          >
+            <LogOut className="w-5 h-5" />
+            Logout
+          </Button>
         </div>
       </aside>
 
